@@ -1,0 +1,4 @@
+# Conformer blocks without the depthwise-convolution module (a Transformer with RoPE).
+extends: d_ref.yaml
+name: abl_d_noconv
+model: {use_conv: false}

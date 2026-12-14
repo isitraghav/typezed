@@ -1,0 +1,33 @@
+# Baseline: the Transformer bi-encoder of Momeni & BabaAli (arXiv 2310.11640; Soft Computing
+# 2025), re-implemented from the paper (keyembed/models/baselines.py, MomeniTransformer) and
+# trained on our split, so that its published TypeNet-protocol numbers (per-user EER 0.0756%
+# at G = 1, 50 keys) can be checked on our users (RESULTS.md, section 2; scripts/momeni_gap.py).
+#   python scripts/train.py --config configs/aalto_momeni.yaml
+# As in the paper: 5 temporal + 5 key-convolution channels, 6 post-norm layers of width 256,
+# 8 heads, feed-forward 512, GELU, dropout 0.1, mean pooling, 64-d embedding; batch-all
+# triplet loss on cosine distance, 64 users x 8 samples per batch; Adam, lr 1e-3 x 0.1 every
+# 25k steps, 75k steps; no augmentation stated.
+# Differences: all 151,593 training users (the paper used 30,000; every model in our tables
+# uses the same users); our distance is 1 - cos, so the paper's margin of 0.25 on (1 - cos)/2
+# is 0.5 here; the loss is averaged over active triplets (the paper sums them; Adam is nearly
+# invariant to that scale); training crops 50-100 keys (the paper's training length is not
+# stated; it reports L = 50 and 100).
+# The reported run was interrupted by a reboot at step 51,900 and resumed with
+#   --set resume_from=runs/aalto_momeni/last.pt   (step-50,000 weights, fresh Adam state).
+extends: aalto_conformer.yaml
+name: aalto_momeni
+
+data:
+  sentences_per_sample: [1, 1]
+  crop: [50, 100]
+  max_len: 100
+  augment: {enabled: false}
+  prior: false
+  batch: {users_per_batch: 64, samples_per_user: 8}
+
+model: {type: momeni_transformer, d_model: 256, n_layers: 6, n_heads: 8, ff: 512, dropout: 0.1,
+        key_dim: 16, emb_dim: 64, max_len: 512}
+loss: {type: triplet_all, margin: 0.5, distance: cosine, margin_warmup_steps: 0}
+curriculum: {hard_frac: 0.0}
+optim: {lr: 1.0e-3, weight_decay: 0.0, schedule: step, step_size: 25000, gamma: 0.1,
+        warmup_steps: 0, total_steps: 75000, grad_clip: 1.0e+9, compile: false}

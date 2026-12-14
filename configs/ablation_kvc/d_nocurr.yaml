@@ -1,0 +1,4 @@
+# No hard-negative curriculum: random people in every batch.
+extends: d_ref.yaml
+name: abl_d_nocurr
+curriculum: {hard_frac: 0.0}

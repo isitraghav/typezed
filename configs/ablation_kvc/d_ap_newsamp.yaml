@@ -1,0 +1,4 @@
+# AP loss (1-2 shot prototypes, as the old recipe) with the new sampling: loss vs sampling, part 2.
+extends: d_ref.yaml
+name: abl_d_ap_newsamp
+loss: {type: ap, shots: [1, 2]}

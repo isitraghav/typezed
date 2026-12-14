@@ -1,0 +1,4 @@
+# No population-relative ("synthetic") timing features: raw timings, flags and key identity only.
+extends: d_ref.yaml
+name: abl_d_noresid
+model: {use_residuals: false}

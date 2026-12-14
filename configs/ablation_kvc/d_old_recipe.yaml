@@ -1,0 +1,4 @@
+# The old recipe: AP loss with 1-2 shot prototypes, 1-3 sentences cropped to 32-160 keys, 85 people x 3.
+extends: ../kvc_scr_ref.yaml
+name: abl_d_old_recipe
+model: {grad_ckpt: 3}

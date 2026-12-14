@@ -1,0 +1,18 @@
+# The desktop few-shot recipe (configs/aalto_fewshot.yaml), unchanged, retrained from scratch on the
+# KVC-onGoing mobile development set. No setting was tuned for mobile: this is the desktop recipe
+# applied as is. 2,000 dev users are held out for checkpoint selection and the score calibration.
+#   python scripts/prepare_kvc.py --dev <KVC>/mobile/mobile_dev_set.npy --device mobile \
+#       --out data/processed/kvc_mobile
+#   python scripts/train.py --config configs/kvc_mobile_fewshot.yaml
+#   python scripts/fewshot_val.py --runs runs/kvc_mobile_fewshot
+#   python scripts/kvc_predict.py --run runs/kvc_mobile_fewshot --device mobile --qcal \
+#       --sessions <KVC>/mobile/mobile_test_sessions.npy --comparisons <KVC>/mobile/mobile_comparisons.txt \
+#       --out runs/kvc_mobile_fewshot/kvc_submission/mobile_predictions.txt
+extends: aalto_fewshot.yaml
+name: kvc_mobile_fewshot
+
+data:
+  stores: [{path: data/processed/kvc_mobile, domain: 0}]
+  split: {test_users: 0, val_users: 2000, seed: 1234}
+eval:
+  test: []

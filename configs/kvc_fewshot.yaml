@@ -1,0 +1,20 @@
+# The few-shot recipe (configs/aalto_fewshot.yaml) retrained from scratch on the KVC-onGoing
+# desktop development set. KVC is built from Aalto, so a model trained on our Aalto split may
+# have seen KVC evaluation users: retrain on the KVC dev set only. 2,000 dev users are held
+# out for checkpoint selection and for fitting the score calibration.
+#   python scripts/prepare_kvc.py --dev data/raw/kvc/desktop/desktop_dev_set.npy --device desktop \
+#       --out data/processed/kvc_desktop
+#   python scripts/train.py --config configs/kvc_fewshot.yaml
+#   python scripts/fewshot_val.py --runs runs/kvc_desktop_fewshot     # fits runs/<run>/qcal_val.json
+#   python scripts/kvc_predict.py --run runs/kvc_desktop_fewshot --device desktop --qcal \
+#       --sessions data/raw/kvc/desktop/desktop_test_sessions.npy \
+#       --comparisons data/raw/kvc/desktop/desktop_comparisons.txt \
+#       --out runs/kvc_desktop_fewshot/kvc_submission/desktop_predictions.txt
+extends: aalto_fewshot.yaml
+name: kvc_desktop_fewshot
+
+data:
+  stores: [{path: data/processed/kvc_desktop, domain: 0}]
+  split: {test_users: 0, val_users: 2000, seed: 1234}
+eval:
+  test: []

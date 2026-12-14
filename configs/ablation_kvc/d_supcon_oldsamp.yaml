@@ -1,0 +1,7 @@
+# SupCon loss with the old sampling (1-3 sentences, crops 32-160, 85 people x 3): loss vs sampling, part 1.
+extends: d_ref.yaml
+name: abl_d_supcon_oldsamp
+data:
+  sentences_per_sample: [1, 3]
+  crop: [32, 160]
+  batch: {users_per_batch: 85, samples_per_user: 3}

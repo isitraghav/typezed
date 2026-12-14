@@ -1,0 +1,4 @@
+# TypeNet backbone (2-layer LSTM, 128 units, dropout 0.5) instead of the Conformer; SupCon recipe otherwise.
+extends: d_ref.yaml
+name: abl_d_typenet
+model: {type: typenet, hidden: 128, dropout: 0.5}

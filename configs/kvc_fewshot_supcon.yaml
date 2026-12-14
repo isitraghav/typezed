@@ -1,0 +1,12 @@
+# KVC desktop, full schedule with the recipe screened in configs/kvc_scr_supcon.yaml (one whole sentence per
+# sample, 8 sentences of each of 32 people per batch, supervised contrastive loss), at width 256 (6.3M
+# parameters; BehavLabs report 6.6M). Same dev data and validation users as the other desktop runs.
+#   python scripts/train.py --config configs/kvc_fewshot_supcon.yaml          (T4: --set optim.amp=fp16)
+extends: kvc_fewshot_w256.yaml
+name: kvc_desktop_supcon
+data:
+  sentences_per_sample: [1, 1]
+  crop: [256, 256]
+  batch: {users_per_batch: 32, samples_per_user: 8}
+loss: {type: supcon, temperature: 0.1}
+curriculum: {embed_workers: 0, embed_batch: 512}

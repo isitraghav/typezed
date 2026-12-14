@@ -1,0 +1,15 @@
+# Identification fine-tune, arm A (control): the submitted desktop SupCon model, 6k more steps of SupCon only.
+# 40k training people are held out of the fine-tune (data.split.exclude_train) and serve as decoys for the
+# 1:N test, so neither arm was fine-tuned on its decoys. Same timing prior as the pretrained model.
+#   python scripts/train.py --config configs/ft_id/A_supcon.yaml
+#   python scripts/id_scaling.py --run runs/ft_id_A_supcon --decoys heldout_train --exclude-train 40000 ...
+extends: ../kvc_fewshot_supcon_clean.yaml
+name: ft_id_A_supcon
+init_from: runs/kvc_desktop_supcon/best.pt
+init_heads: true
+data:
+  split: {exclude_train: 40000}
+  prior: {path: runs/kvc_desktop_supcon/prior.npz}
+  num_workers: 4
+curriculum: {start_step: 0}
+optim: {lr: 1.0e-4, warmup_steps: 300, total_steps: 6000, min_lr_ratio: 0.1}

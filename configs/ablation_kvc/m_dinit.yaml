@@ -1,0 +1,6 @@
+# Mobile reference (m_ref, 12k steps) started from the desktop reference abl_d_ref (width 192, 12k desktop
+# steps) instead of random weights. Compare with abl_m_ref.
+extends: m_ref.yaml
+name: abl_m_dinit
+init_from: runs/abl_d_ref/best.pt
+init_heads: true

@@ -1,0 +1,12 @@
+# Identification fine-tune, arm B: arm A plus a per-person class loss over every fine-tune training person
+# (additive angular margin, AAM; class vectors start at each person's embedding centroid; SGD for the class
+# matrix). Tests whether separating persons (not just sentences) removes the "demographic double" errors
+# found in paper/ours/ID_SCALING.md. Everything else is identical to arm A.
+extends: A_supcon.yaml
+name: ft_id_B_supcon_aam
+loss:
+  aux: {type: aam, margin: 0.2, scale: 30.0, subcenters: 1}
+  aux_weight: 1.0
+  aux_init: centroids
+  margin_warmup_steps: 500
+optim: {head_optimizer: sgd, head_lr: 0.1}

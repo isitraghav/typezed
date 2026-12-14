@@ -1,0 +1,22 @@
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# everything temporary lives here
+tmp/
+
+# datasets (raw downloads and processed stores) and training outputs
+data/raw/
+data/processed/
+runs/
+
+# third-party code and other papers' PDFs (licences do not allow redistribution); paper/ours/ is ours
+external/
+paper/*
+!paper/ours/
+!paper/README.md
+
+# private working notes for the paper (claims wording, competitor notes, plans): kept locally, never published
+paper/ours/internal/

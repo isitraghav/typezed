@@ -1,0 +1,4 @@
+# Plain mean + std pooling instead of attentive statistics pooling.
+extends: d_ref.yaml
+name: abl_d_statspool
+model: {pooling: stats}

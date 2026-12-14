@@ -1,0 +1,23 @@
+{
+  "name": "mobile",
+  "val_users": 1961,
+  "test_users": 5000,
+  "reps": 1000,
+  "systems": {
+    "mobile": {
+      "global_eer": 2.215706272310046,
+      "global_sd": 0.06902614199707241,
+      "global_ci95": [
+        2.075975,
+        2.3520249999999985
+      ],
+      "per_person_eer": 0.3748087710351861,
+      "per_person_sd": 0.021752665951556376,
+      "per_person_ci95": [
+        0.3320000000000001,
+        0.416
+      ]
+    }
+  },
+  "paired": {}
+}

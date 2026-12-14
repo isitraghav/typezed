@@ -1,0 +1,6 @@
+# Clean, uninterrupted rerun of the desktop SupCon model on the laptop (crop 160 and activation checkpointing
+# from step 0; the submitted kvc_desktop_supcon ran 0-10.5k on a T4 at crop 256, then resumed here at crop 160).
+extends: kvc_fewshot_supcon.yaml
+name: kvc_desktop_supcon_clean
+data: {crop: [160, 160]}
+model: {grad_ckpt: 3}

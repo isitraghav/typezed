@@ -1,0 +1,78 @@
+# Shared defaults. Other configs use `extends: base.yaml` and override what they need.
+seed: 0
+task: embed            # embed | mtm
+device: auto
+log_every: 100
+
+data:
+  stores: []           # [{path: data/processed/<store>, domain: 0, role: train|heldout}]
+  split: {test_users: 0.1, val_users: 0.05, seed: 1234}
+  min_train_sessions: 2
+  sentences_per_sample: [1, 3]   # each training sample = 1..3 consecutive sentences of one user
+  crop: [32, 160]                # random contiguous crop length (keystrokes)
+  max_len: 256
+  steps_per_epoch: 2500
+  num_workers: 8
+  batch: {users_per_batch: 128, samples_per_user: 2}
+  prior: {fit_sessions: 50000, smoothing: 20.0}
+  augment:
+    enabled: true
+    event_drop: 0.02
+    p_tempo: 0.8
+    tempo: [0.85, 1.18]
+    p_jitter: 0.8
+    jitter_ms: 4.0
+    p_quantize: 0.3
+    quantize_ms: [1.0, 2.0, 8.33, 16.67]
+    key_dropout: 0.1
+
+model:
+  type: conformer_lite
+  d_model: 192
+  n_layers: 6
+  n_heads: 4
+  ff_mult: 2
+  conv_kernel: 7
+  dropout: 0.1
+  emb_dim: 256
+  key_dim: 32
+  att_dim: 128
+  use_residuals: true
+
+loss:
+  type: ap              # angular prototypical: in-batch, no class matrix (works with 15 samples/user)
+  init_scale: 10.0
+  init_bias: -5.0
+  # AAM-softmax settings: used with `type: aam` or `aux: {type: aam, ...}`.
+  # AAM needs optim.head_optimizer: sgd - with AdamW it failed to converge on
+  # Aalto (151k classes x 15 samples): val EER 34 % after 2.5k steps, accuracy 0.
+  margin: 0.2
+  scale: 30.0
+  subcenters: 1
+  margin_warmup_steps: 5000
+  domain_adv_weight: 0.0
+
+curriculum:
+  hard_frac: 0.5        # fraction of each batch drawn as nearest-neighbour user groups
+  neighbors: 16
+  start_step: 5000
+
+optim:
+  lr: 1.0e-3
+  weight_decay: 0.05
+  head_optimizer: adamw   # sgd: class matrices (AAM) get SGD(momentum 0.9) at head_lr
+  head_lr: 0.1
+  warmup_steps: 3000
+  total_steps: 60000
+  min_lr_ratio: 0.02
+  grad_clip: 5.0
+  amp: bf16
+  compile: true        # torch.compile (needs triton; on Windows: pip install "triton-windows<3.8")
+
+eval:
+  every_epochs: 1
+  val: {name: kvc_like, max_users: 2000}
+  test:
+    - {name: kvc_like}
+    - {name: three_sentence}
+    - {name: one_vs_three}

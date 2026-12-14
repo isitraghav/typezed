@@ -1,0 +1,7 @@
+# Exact versions used for the paper (Python 3.12.15; PyTorch CUDA 12.8 build; Windows 11).
+torch==2.11.0+cu128
+numpy==2.5.5
+pyyaml==6.0.4
+tqdm==4.70.1
+pytest==9.2.0
+triton-windows==3.7.1.post27

@@ -1,0 +1,5 @@
+# Time-aware rotary positions: 2 of the 4 attention heads rotate by elapsed typing time (1 unit = 50 ms)
+# instead of token index. No new parameters.
+extends: d_ref.yaml
+name: abl_d_trope
+model: {rope_time: 50.0, rope_time_heads: 2}

@@ -1,0 +1,10 @@
+# Ablation reference: the main model on a half-length schedule (12k steps x 256 =
+# 3.1M samples, ~1 h on an RTX 4050 Laptop). Warm-up and curriculum start are scaled
+# with the schedule. Each ablation arm is this config plus one override; the arms and
+# the seed runs are listed in scripts/run_ablations.py.
+#   python scripts/run_ablations.py            # whole queue, skips finished runs
+extends: aalto_conformer.yaml
+name: abl_ref
+
+curriculum: {start_step: 2500, embed_workers: 2}   # 2 refresh workers: RAM headroom, same result
+optim: {warmup_steps: 1500, total_steps: 12000}

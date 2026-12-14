@@ -1,0 +1,3 @@
+embedded runs/kvc_mobile_fewshot
+scored mobile
+mobile: global 2.216 +- 0.069 | per-person 0.375 +- 0.022  (sd at 5000 users)

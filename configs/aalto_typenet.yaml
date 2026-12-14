@@ -1,0 +1,19 @@
+# Baseline: TypeNet-style LSTM with triplet loss (no residual features).
+extends: aalto_conformer.yaml
+name: aalto_typenet
+
+data:
+  sentences_per_sample: [1, 1]
+  crop: [50, 100]
+  augment: {enabled: false}
+  prior: false
+  batch: {users_per_batch: 128, samples_per_user: 4}
+
+model: {type: typenet, hidden: 128, dropout: 0.5}
+# As in the TypeNet paper: Euclidean distance, margin 1.5, triplets from all in-batch
+# combinations (the paper forms triplets at random). Batch-hard mining from a random start
+# collapsed to a single point (loss = margin, gradient ~0), with or without margin warm-up.
+loss: {type: triplet_all, margin: 1.5, distance: euclidean, margin_warmup_steps: 0}
+curriculum: {hard_frac: 0.0}
+# same training budget as the main model (24k steps x 256 = 6.1M samples): 12k x 512
+optim: {lr: 1.0e-3, warmup_steps: 500, total_steps: 12000, compile: false}

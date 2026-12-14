@@ -1,0 +1,21 @@
+# Stage 3: fine-tune on longer samples (2-3 sentences, up to 256 keys) matching the
+# test-time input, with a harder curriculum and a low learning rate
+# (the speaker-verification "large-margin / long-crop fine-tuning" recipe).
+#   python scripts/train.py --config configs/aalto_conformer_ft.yaml
+extends: aalto_conformer.yaml
+name: aalto_conformer_ft
+init_from: runs/aalto_conformer/best.pt
+init_heads: true
+
+data:
+  sentences_per_sample: [2, 3]
+  crop: [96, 256]
+  # 64 x 2 samples: 96 x 2 at 256 keys overflowed 6 GB and Windows spilled into
+  # shared system memory (~4x slower)
+  batch: {users_per_batch: 64, samples_per_user: 2}
+
+curriculum: {start_step: 0, hard_frac: 0.6}
+# select the checkpoint on the use case this stage targets (3-sentence samples)
+eval:
+  val: {name: three_sentence, max_users: 2000}
+optim: {lr: 2.0e-4, warmup_steps: 500, total_steps: 15000}

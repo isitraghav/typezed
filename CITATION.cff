@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use typezed, please cite it as below. The paper's reference will be added when it is published."
+title: "typezed: keystroke-dynamics verification from a single typed sentence"
+type: software
+authors:
+  - family-names: Yadav
+    given-names: Raghav
+version: "kvc-v1"
+date-released: "2026-12-14"
+license: PolyForm-Noncommercial-1.0.0
+repository-code: "https://github.com/isitraghav/typezed"
+keywords:
+  - keystroke dynamics
+  - behavioural biometrics
+  - KVC-onGoing

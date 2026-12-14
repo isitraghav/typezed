@@ -1,0 +1,5 @@
+# Mobile, the old recipe (as configs/kvc_mobile_fewshot.yaml) at 12k steps.
+extends: d_old_recipe.yaml
+name: abl_m_old_recipe
+data:
+  stores: [{path: data/processed/kvc_mobile, domain: 0}]

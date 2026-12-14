@@ -1,0 +1,11 @@
+embedded runs/kvc_desktop_fewshot
+embedded runs/kvc_desktop_w256
+embedded runs/kvc_desktop_supcon
+scored final
+scored supcon_alone
+scored two_model
+final: global 1.170 +- 0.029 | per-person 0.130 +- 0.013  (sd at 15000 users)
+supcon_alone: global 1.245 +- 0.033 | per-person 0.152 +- 0.015  (sd at 15000 users)
+two_model: global 1.410 +- 0.026 | per-person 0.095 +- 0.006  (sd at 15000 users)
+supcon_alone - final: global +0.080 +- 0.015
+two_model - final: global +0.244 +- 0.016

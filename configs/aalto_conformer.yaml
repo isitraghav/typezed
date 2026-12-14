@@ -1,0 +1,11 @@
+# Main model: Conformer-lite + sub-center AAM-softmax on Aalto 136M (desktop).
+# Split mirrors KVC sizes: 15k unseen test users, 2k validation users.
+#   python scripts/prepare_aalto.py
+#   python scripts/train.py --config configs/aalto_conformer.yaml
+extends: base.yaml
+name: aalto_conformer
+
+data:
+  stores: [{path: data/processed/aalto_desktop, domain: 0}]
+  split: {test_users: 15000, val_users: 2000, seed: 1234}
+  min_train_sessions: 5

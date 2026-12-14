@@ -1,0 +1,26 @@
+# End-to-end pipeline check on synthetic typists (minutes, not a benchmark).
+#   python scripts/make_synthetic.py --users 600 --out data/processed/synthetic
+#   python scripts/train.py --config configs/smoke_synthetic.yaml
+extends: base.yaml
+name: smoke_synthetic
+
+data:
+  stores: [{path: data/processed/synthetic, domain: 0}]
+  split: {test_users: 150, val_users: 60, seed: 1234}
+  steps_per_epoch: 200
+  num_workers: 2
+  batch: {users_per_batch: 48, samples_per_user: 2}
+  prior: {fit_sessions: 3000}
+
+model: {d_model: 96, n_layers: 3, emb_dim: 128}
+
+loss: {subcenters: 1, margin_warmup_steps: 300}
+curriculum: {start_step: 400}
+optim: {lr: 2.0e-3, warmup_steps: 100, total_steps: 1000, compile: false}
+log_every: 50
+
+eval:
+  val: {name: kvc_like, max_users: 60, rank1_gallery: [all]}
+  test:
+    - {name: kvc_like, rank1_gallery: [100, all]}
+    - {name: three_sentence, rank1_gallery: [100, all]}

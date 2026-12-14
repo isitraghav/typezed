@@ -1,0 +1,8 @@
+# Screening reference on KVC desktop (12k steps, scaled warm-up and curriculum start, as configs/ablation.yaml),
+# the current few-shot recipe. Compared with configs/kvc_scr_supcon.yaml on the 2,000 validation users at
+# single-pair (G = 1) calibrated global EER (scripts/fewshot_val.py), the leaderboard metric.
+#   python scripts/train.py --config configs/kvc_scr_ref.yaml
+extends: kvc_fewshot.yaml
+name: kvc_scr_ref
+curriculum: {start_step: 2500, embed_workers: 0, embed_batch: 512}
+optim: {warmup_steps: 1500, total_steps: 12000}

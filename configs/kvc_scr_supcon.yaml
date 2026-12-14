@@ -1,0 +1,12 @@
+# Screening arm: BehavLabs' description of their KVC recipe (research note, 1 Nov 2026) on our model:
+# one whole sentence per sample (the test unit), many sentences per person in each batch (8 of 15),
+# and a supervised contrastive loss over all of them under one temperature. Everything else as
+# configs/kvc_scr_ref.yaml.
+#   python scripts/train.py --config configs/kvc_scr_supcon.yaml
+extends: kvc_scr_ref.yaml
+name: kvc_scr_supcon
+data:
+  sentences_per_sample: [1, 1]
+  crop: [256, 256]                                    # no cropping: the whole sentence
+  batch: {users_per_batch: 32, samples_per_user: 8}   # 256 samples
+loss: {type: supcon, temperature: 0.1}

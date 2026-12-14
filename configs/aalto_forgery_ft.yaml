@@ -1,0 +1,25 @@
+# Forgery-aware fine-tuning of the main model.
+# Every batch: 128 users x 2 genuine samples + 64 forged twins (same keys and crop,
+# synthetic timing from the victim's other sentences or from another user;
+# keyembed/data/forgery.py). Forgeries come from Aalto *training* users only, so the
+# public liveness dataset (scripts/forgery_test.py) stays an unseen-attack test.
+#   arm A, liveness head only:   python scripts/train.py --config configs/aalto_forgery_ft.yaml
+#   arm B, + hard negatives:     ... --set name=aalto_forgery_hn_ft --set loss.forgery_hn_weight=1.0
+extends: aalto_conformer.yaml
+name: aalto_forgery_ft
+init_from: runs/aalto_conformer_24k/best.pt
+init_heads: true
+
+data:
+  forgery:
+    enabled: true
+    frac: 0.5          # 64 of the 128 users per batch get one forged sample
+    knowledge: {between: 0.2, 100: 0.2, 500: 0.3, all: 0.3}
+
+loss:
+  liveness_weight: 0.5      # BCE human vs. synthetic, from the embedding
+  forgery_hn_weight: 0.0    # >0: also push forgeries below the hardest stranger's similarity
+  forgery_hn_margin: 0.05
+
+curriculum: {start_step: 0}
+optim: {lr: 2.0e-4, warmup_steps: 300, total_steps: 4000}

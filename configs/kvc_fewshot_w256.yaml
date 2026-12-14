@@ -1,0 +1,7 @@
+# KVC desktop, few-shot recipe at width 256 (6.3M parameters instead of 3.6M). Chosen on validation users:
+# stage 6 of scripts/run_fewshot.py (12k steps, Aalto split), width 256 vs 192 gave calibrated G = 1 global
+# EER 2.25 vs 2.42 % (mean of 2 seeds), per-subject 1.13 vs 1.33 %.
+#   python scripts/train.py --config configs/kvc_fewshot_w256.yaml
+extends: kvc_fewshot.yaml
+name: kvc_desktop_w256
+model: {d_model: 256}

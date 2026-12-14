@@ -1,0 +1,13 @@
+# KVC mobile, full schedule with the SupCon recipe (as configs/kvc_fewshot_supcon.yaml for desktop: width 256,
+# one whole sentence per sample, 32 people x 8 sentences, supervised contrastive loss), on the laptop
+# memory settings used for most of the desktop SupCon run (crop 160, activation checkpointing of 3 blocks).
+#   python scripts/train.py --config configs/kvc_mobile_supcon.yaml
+extends: kvc_mobile_fewshot.yaml
+name: kvc_mobile_supcon
+model: {d_model: 256, grad_ckpt: 3}
+data:
+  sentences_per_sample: [1, 1]
+  crop: [160, 160]
+  batch: {users_per_batch: 32, samples_per_user: 8}
+loss: {type: supcon, temperature: 0.1}
+curriculum: {embed_workers: 0, embed_batch: 512}

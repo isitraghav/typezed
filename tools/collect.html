@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing Collector</title>
+<style>
+  :root { --bg:#fafaf9; --fg:#1c1917; --muted:#78716c; --card:#ffffff; --line:#e7e5e4; --accent:#2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --fg:#f5f5f4; --muted:#a8a29e; --card:#292524; --line:#44403c; --accent:#60a5fa; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.muted, .muted { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  label { font-size: .9rem; color: var(--muted); display:block; margin-bottom: 4px; }
+  input, textarea { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  textarea { min-height: 90px; resize: vertical; }
+  #prompt { font-size: 1.15rem; font-weight: 500; margin: 4px 0 12px; }
+  .row { display:flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stat { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Typing collector</h1>
+  <p class="muted">Records key press/release timestamps (not just text) for keyembed research.
+    Type the sentence shown and press <b>Enter</b>. Everything stays in this browser until you download the CSV.
+    Collect only with the typist's informed consent.</p>
+
+  <div class="card">
+    <label for="who">Participant ID</label>
+    <input id="who" placeholder="e.g. p01" autocomplete="off">
+    <div class="row muted">Mode:
+      <label style="display:inline"><input type="radio" name="mode" value="copy" checked style="width:auto"> copy sentences</label>
+      <label style="display:inline"><input type="radio" name="mode" value="free" style="width:auto"> free text</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Sentence <span id="idx" class="stat">1</span></div>
+    <div id="prompt"></div>
+    <textarea id="box" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Type here, then press Enter"></textarea>
+    <div class="row">
+      <span class="muted stat" id="stats">0 sentences, 0 keystrokes</span>
+    </div>
+    <div class="row">
+      <button class="primary" id="download">Download CSV</button>
+      <button id="undo">Discard last sentence</button>
+      <button id="reset">Clear all</button>
+    </div>
+  </div>
+  <p class="muted">Then: <code>python scripts/prepare_csv.py --csv p01.csv --name mine --out data/processed/mine</code>
+    or compare two recordings with <code>python scripts/compare.py</code>.</p>
+</main>
+<script>
+const SENTENCES = [
+  "The quick brown fox jumps over the lazy dog.",
+  "Pack my box with five dozen liquor jugs.",
+  "How vexingly quick daft zebras jump!",
+  "We should meet again next week to finish the report.",
+  "Please remember to bring your laptop and charger tomorrow.",
+  "The weather was nice so we walked along the river.",
+  "I think the train leaves at half past seven tonight.",
+  "Could you send me the latest version of the slides?",
+  "She bought fresh bread, cheese and apples at the market.",
+  "Our team finally fixed the bug that crashed the server.",
+  "Reading a good book on a rainy day is my favourite thing.",
+  "They moved to a small town near the mountains last year.",
+  "Let me know if anything changes before the meeting.",
+  "My phone battery died right before the important call.",
+  "He painted the old fence white over the long weekend.",
+];
+const box = document.getElementById("box"), prompt = document.getElementById("prompt");
+const who = document.getElementById("who"), stats = document.getElementById("stats"), idx = document.getElementById("idx");
+let sessions = [];          // [{events:[{keycode, press, release}], text}]
+let pending = new Map();    // e.code -> {keycode, press}
+let current = [];
+
+// Sentences are stored per participant ID, so switching ID never carries another
+// person's recordings into the next export.
+function pid() { return (who.value || "anon").trim(); }
+function load() {
+  try { who.value = localStorage.getItem("keyembed_collect_last") || ""; } catch (e) {}
+  loadParticipant();
+}
+function loadParticipant() {
+  sessions = []; current = []; pending.clear(); box.value = "";
+  try { const s = JSON.parse(localStorage.getItem("keyembed_collect:" + pid()) || "null");
+        if (s && Array.isArray(s.sessions)) sessions = s.sessions; } catch (e) {}
+  render();
+}
+function save() {
+  try { localStorage.setItem("keyembed_collect:" + pid(), JSON.stringify({ sessions }));
+        localStorage.setItem("keyembed_collect_last", who.value); } catch (e) {}
+}
+function mode() { return document.querySelector("input[name=mode]:checked").value; }
+function render() {
+  const n = sessions.length;
+  idx.textContent = n + 1;
+  prompt.textContent = mode() === "copy" ? SENTENCES[n % SENTENCES.length] : "Write anything (one sentence or a short paragraph).";
+  const k = sessions.reduce((a, s) => a + s.events.length, 0);
+  stats.textContent = `${pid()}: ${n} sentences, ${k} keystrokes`;
+}
+box.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  const t = performance.now();
+  if (e.key === "Enter") {
+    e.preventDefault();
+    // close keys still held
+    for (const [code, p] of pending) current.push({ keycode: p.keycode, press: p.press, release: t });
+    pending.clear();
+    if (current.length >= 5) {
+      current.sort((a, b) => a.press - b.press);
+      sessions.push({ events: current, text: box.value });
+      save();
+    }
+    current = []; box.value = ""; render();
+    return;
+  }
+  pending.set(e.code || e.key, { keycode: e.keyCode, press: t });
+});
+box.addEventListener("keyup", (e) => {
+  const k = e.code || e.key, p = pending.get(k);
+  if (!p) return;
+  pending.delete(k);
+  current.push({ keycode: p.keycode, press: p.press, release: performance.now() });
+});
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", render));
+who.addEventListener("change", () => { try { localStorage.setItem("keyembed_collect_last", who.value); } catch (e) {} loadParticipant(); });
+try { localStorage.removeItem("keyembed_collect"); } catch (e) {}  // drop the old shared store (it caused the leak)
+document.getElementById("undo").onclick = () => { sessions.pop(); save(); render(); };
+document.getElementById("reset").onclick = () => { if (confirm("Delete all recorded sentences?")) { sessions = []; save(); render(); } };
+document.getElementById("download").onclick = () => {
+  const user = (who.value || "anon").replace(/[^A-Za-z0-9_-]/g, "_");
+  const rows = ["user,session,keycode,press_ms,release_ms"];
+  sessions.forEach((s, i) => s.events.forEach(ev =>
+    rows.push(`${user},${i},${ev.keycode},${ev.press.toFixed(3)},${ev.release.toFixed(3)}`)));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
+  a.download = `${user}.csv`; a.click();
+};
+load(); render();
+</script>
+</body>
+</html>

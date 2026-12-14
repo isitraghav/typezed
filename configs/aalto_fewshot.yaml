@@ -1,0 +1,20 @@
+# Few-shot enrolment recipe (docs/DESIGN.md, "Few-shot enrolment"): the main model with
+# 3 samples per user and multi-shot prototypes (each sample is classified against
+# prototypes of 1 and of 2 samples per user) and no training augmentation, on the full
+# 60k-step schedule. Selected on validation users only (runs/fewshot_val.md); runs:
+# runs/fs_final60k_noaug_s{0,1} (stage 5; with augmentation: runs/fs_final60k_s{0,1}).
+# Without augmentation the model is more accurate on Aalto/KVC data (in-domain) but less
+# robust to other keyboards and timers: for cross-dataset use keep configs/aalto_conformer.yaml.
+#   python scripts/train.py --config configs/aalto_fewshot.yaml --set eval.test=[]
+#   python scripts/fewshot_val.py --runs runs/aalto_fewshot      # val scores + runs/<run>/qcal_val.json
+#   python scripts/kvc_compare.py --runs runs/aalto_fewshot --qcal --merge
+# Scoring adds the quality-aware calibration fitted on the validation users (qcal_val.json);
+# for an official KVC submission: scripts/kvc_predict.py --qcal.
+extends: aalto_conformer.yaml
+name: aalto_fewshot
+
+data:
+  batch: {users_per_batch: 85, samples_per_user: 3}   # 255 samples per batch, as 128 x 2
+  augment: {enabled: false}   # in-domain: G = 1 global EER -0.9 pt (stage 4-5, runs/fewshot_val.md)
+loss:
+  shots: [1, 2]

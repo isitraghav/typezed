@@ -1,0 +1,32 @@
+# Baseline: Type2Branch-style (KVC-onGoing winner) with set-margin loss + radius penalty.
+extends: aalto_conformer.yaml
+name: aalto_type2branch
+
+data:
+  sentences_per_sample: [1, 1]
+  crop: [50, 100]
+  batch: {users_per_batch: 40, samples_per_user: 10}   # K sets x N samples, as in the paper
+  pad_multiple: 32   # bounded set of batch shapes
+  num_workers: 4
+
+model:
+  type: type2branch
+  d_in: 64
+  key_dim: 16
+  gru_hidden: 512
+  conv_channels: [256, 512, 1024]
+  conv_kernel: 6
+  dense: 512
+  emb_dim: 64
+  dropout: 0.5
+  n_heads: 4
+
+# no margin warm-up (inherited from base.yaml for AAM; it collapses metric losses)
+loss: {type: set_margin, margin: 1.0, beta: 0.05, margin_warmup_steps: 0}
+# Memory: every DataLoader worker costs ~700 MB on Windows, and during a curriculum
+# refresh the training workers and the refresh workers coexist (8 + 6 took the first
+# attempt to <1 GB free RAM and it was stopped). The GPU is the bottleneck for this
+# model (~690 samples/s), so 4 + 2 workers lose no speed.
+curriculum: {hard_frac: 0.25, neighbors: 8, start_step: 2500, embed_batch: 256, embed_workers: 2}
+# same training budget as the main model (24k steps x 256 = 6.1M samples): 15,360 x 400
+optim: {lr: 1.0e-4, warmup_steps: 500, weight_decay: 0.0, total_steps: 15360, compile: false}

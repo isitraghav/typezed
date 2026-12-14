@@ -1,0 +1,4 @@
+# Multi-scale feature aggregation: pool the concatenated outputs of all 6 blocks (MFA-Conformer).
+extends: d_ref.yaml
+name: abl_d_mfa
+model: {mfa: true}

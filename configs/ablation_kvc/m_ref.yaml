@@ -1,0 +1,5 @@
+# Mobile reference: desktop d_ref on the mobile development set (same 2,000-user validation rule).
+extends: d_ref.yaml
+name: abl_m_ref
+data:
+  stores: [{path: data/processed/kvc_mobile, domain: 0}]

@@ -1,0 +1,4 @@
+# Session-relative timing inputs: the 7 timing columns minus the sample's own mean, as 7 extra inputs.
+extends: d_ref.yaml
+name: abl_d_rel
+model: {rel_feats: true}

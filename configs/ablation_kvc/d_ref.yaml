@@ -1,0 +1,5 @@
+# Desktop reference: the SupCon screen (configs/kvc_scr_supcon.yaml) with the laptop memory settings.
+extends: ../kvc_scr_supcon.yaml
+name: abl_d_ref
+data: {crop: [160, 160]}
+model: {grad_ckpt: 3}

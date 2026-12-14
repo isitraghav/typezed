@@ -1,0 +1,13 @@
+# Template: train on several datasets, keep one entire dataset unseen for the
+# cross-dataset generalisation number. Prepare each store first.
+extends: aalto_conformer.yaml
+name: multi_dataset
+
+data:
+  stores:
+    - {path: data/processed/aalto_desktop, domain: 0, test_users: 15000, val_users: 2000}
+    - {path: data/processed/kvc_mobile, domain: 1, test_users: 0.1, val_users: 0.05}
+    - {path: data/processed/clarkson2, domain: 2, role: heldout}   # never trained on
+  min_train_sessions: 5
+
+loss: {domain_adv_weight: 0.1}
